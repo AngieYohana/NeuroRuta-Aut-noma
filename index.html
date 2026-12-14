@@ -1,0 +1,58 @@
+import os
+
+# Read pure HTML from neuroruta-prototipo-movil-v4.html or index.html and write a verified index.html
+html_body = None
+for candidate_file in ["neuroruta-prototipo-movil-v4.html", "index.html", "neuroruta-prototipo-movil-v3.html", "neuroruta-prototipo-movil-v2.html"]:
+    if os.path.exists(candidate_file):
+        with open(candidate_file, "r", encoding="utf-8") as f:
+            raw = f.read()
+        start = raw.find("<!DOCTYPE html>")
+        end = raw.rfind("</html>")
+        if start != -1 and end != -1:
+            snippet = raw[start : end + len("</html>")]
+            if "import os" not in snippet and "open(" not in snippet:
+                html_body = snippet
+                break
+
+assert html_body is not None, "Pure HTML not found"
+
+# Ensure responsive mobile layout is present cleanly
+if "100dvh" not in html_body:
+    responsive_block = """
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+    .phone-frame {
+      width: min(100vw, 430px);
+      height: min(100dvh, 860px);
+      max-height: 100dvh;
+    }
+    @media (max-width: 600px) {
+      body {
+        padding: 0;
+        background-color: #F8FAFC;
+        align-items: stretch;
+        justify-content: stretch;
+      }
+      .phone-frame {
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+"""
+    html_body = html_body.replace("</style>", responsive_block + "\n  </style>", 1)
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_body)
+
+print("Generated pure index.html successfully. Bytes:", os.path.getsize("index.html"))
+print("Starts with:", repr(html_body[:60]))
+print("Ends with:", repr(html_body[-60:]))
