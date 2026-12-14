@@ -1,65 +1,35 @@
 import os
 
-base_html = None
-for fname in ["index.html", "neuroruta-prototipo-movil-v4.html", "neuroruta-prototipo-movil-v3.html", "neuroruta-prototipo-movil-v2.html", "neuroruta-prototipo-movil.html"]:
-    if os.path.exists(fname):
-        with open(fname, "r", encoding="utf-8") as f:
-            content = f.read()
-            if "<!DOCTYPE html>" in content:
-                base_html = content
-                print("Using base:", fname)
+# Read pure HTML from neuroruta-prototipo-movil-v4.html or index.html and write a verified index.html
+html_body = None
+for candidate_file in ["neuroruta-prototipo-movil-v4.html", "index.html", "neuroruta-prototipo-movil-v3.html", "neuroruta-prototipo-movil-v2.html"]:
+    if os.path.exists(candidate_file):
+        with open(candidate_file, "r", encoding="utf-8") as f:
+            raw = f.read()
+        start = raw.find("<!DOCTYPE html>")
+        end = raw.rfind("</html>")
+        if start != -1 and end != -1:
+            snippet = raw[start : end + len("</html>")]
+            if "import os" not in snippet and "open(" not in snippet:
+                html_body = snippet
                 break
 
-assert base_html is not None
+assert html_body is not None, "Pure HTML not found"
 
-# Enhance viewport and responsive styling so it adapts cleanly to ANY mobile screen width/height
-# (small phones like 320px-360px, modern phones like 390px-430px, landscape/short screens, tablets/desktop)
-old_viewport = '<meta name="viewport" content="width=device-width, initial-scale=1.0" />'
-new_viewport = '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />'
-assert old_viewport in base_html
-base_html = base_html.replace(old_viewport, new_viewport, 1)
-
-responsive_css = """
-    /* Adaptación fluida a cualquier tamaño de pantalla móvil y escritorio */
+# Ensure responsive mobile layout is present cleanly
+if "100dvh" not in html_body:
+    responsive_block = """
     html, body {
       width: 100%;
       min-height: 100%;
       min-height: 100dvh;
       overflow-x: hidden;
     }
-
     .phone-frame {
       width: min(100vw, 430px);
       height: min(100dvh, 860px);
       max-height: 100dvh;
     }
-
-    .screen-body,
-    .welcome-screen {
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-    }
-
-    .top-bar {
-      padding-top: max(12px, env(safe-area-inset-top));
-      padding-left: max(14px, env(safe-area-inset-left));
-      padding-right: max(14px, env(safe-area-inset-right));
-    }
-
-    .bottom-nav {
-      padding-left: max(8px, env(safe-area-inset-left));
-      padding-right: max(8px, env(safe-area-inset-right));
-      padding-bottom: max(10px, env(safe-area-inset-bottom));
-    }
-
-    .pill-row {
-      flex-wrap: wrap;
-    }
-
-    .pill {
-      min-width: 82px;
-    }
-
     @media (max-width: 600px) {
       body {
         padding: 0;
@@ -67,7 +37,6 @@ responsive_css = """
         align-items: stretch;
         justify-content: stretch;
       }
-
       .phone-frame {
         width: 100%;
         max-width: 100%;
@@ -78,23 +47,12 @@ responsive_css = """
         box-shadow: none;
       }
     }
-
-    @media (max-height: 640px) {
-      .hero-art {
-        height: 190px;
-        margin: 4px 0;
-      }
-
-      .welcome-headline {
-        font-size: 24px;
-      }
-    }
 """
-
-assert "</style>" in base_html
-base_html = base_html.replace("</style>", responsive_css + "\n  </style>", 1)
+    html_body = html_body.replace("</style>", responsive_block + "\n  </style>", 1)
 
 with open("index.html", "w", encoding="utf-8") as f:
-    f.write(base_html)
+    f.write(html_body)
 
-print("Updated index.html successfully. Size:", os.path.getsize("index.html"))
+print("Generated pure index.html successfully. Bytes:", os.path.getsize("index.html"))
+print("Starts with:", repr(html_body[:60]))
+print("Ends with:", repr(html_body[-60:]))
