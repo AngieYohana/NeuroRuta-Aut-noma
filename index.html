@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroRuta Autónoma — Prototipo Funcional</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #E2E8F0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .phone-frame {
+      width: 360px;
+      height: 800px;
+      background-color: #F8FAFC;
+      border-radius: 28px;
+      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.18);
+      border: 1px solid #CBD5E1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .top-bar {
+      background-color: #FFFFFF;
+      padding: 13px 16px 10px 16px;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .brand-mini {
+      font-size: 13px;
+      font-weight: 700;
+      color: #2A6F68;
+      cursor: pointer;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .offline-badge {
+      background-color: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .mini-btn {
+      background-color: #F1F5F9;
+      color: #334155;
+      border: 1px solid #CBD5E1;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background-color: #E2E8F0;
+    }
+
+    .screen-body {
+      padding: 16px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .welcome-screen {
+      padding: 20px 22px 24px 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #F6FAF9 0%, #F8FAFC 58%, #FFFFFF 100%);
+      overflow-y: auto;
+    }
+
+    .welcome-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .welcome-logo-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background-color: #26645B;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .welcome-logo-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: #26645B;
+      letter-spacing: -0.2px;
+    }
+
+    .hero-art {
+      position: relative;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+    }
+
+    .hero-ring {
+      width: 215px;
+      height: 215px;
+      border-radius: 999px;
+      border: 1.5px dashed rgba(38, 100, 91, 0.25);
+      position: absolute;
+    }
+
+    .hero-card-left {
+      position: relative;
+      z-index: 1;
+      width: 175px;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 14px;
+      transform: rotate(-10deg) translate(-34px, -16px);
+      box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.12);
+    }
+
+    .hero-eyebrow-mini {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      color: #94A3B8;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .hero-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .hero-card-sub {
+      font-size: 10.5px;
+      color: #64748B;
+      line-height: 1.35;
+    }
+
+    .hero-card-right {
+      position: relative;
+      z-index: 2;
+      width: 166px;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 14px;
+      transform: rotate(8deg) translate(36px, 28px);
+      margin-left: -95px;
+      box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.16);
+    }
+
+    .hero-check-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background-color: #26645B;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 9px;
+    }
+
+    .welcome-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: #26645B;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .welcome-headline {
+      font-size: 28px;
+      line-height: 1.14;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+
+    .welcome-desc {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #475569;
+      margin-bottom: 20px;
+    }
+
+    .btn-start {
+      background-color: #26645B;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 10px 20px -8px rgba(38, 100, 91, 0.45);
+    }
+
+    .btn-start:hover {
+      background-color: #1F534C;
+    }
+
+    .welcome-footer-link {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #64748B;
+    }
+
+    .welcome-footer-link button {
+      background: none;
+      border: none;
+      color: #26645B;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .welcome-footer-link button:hover {
+      text-decoration: underline;
+    }
+
+    h1 {
+      font-size: 19px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: #1E293B;
+    }
+
+    .subtitle {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #475569;
+    }
+
+    .card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1E293B;
+    }
+
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .input-box {
+      width: 100%;
+      border: 1px solid #CBD5E1;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: #1E293B;
+      background-color: #F8FAFC;
+    }
+
+    .input-box:focus {
+      outline: none;
+      border-color: #2A6F68;
+      background-color: #FFFFFF;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill {
+      flex: 1;
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid #CBD5E1;
+      color: #475569;
+      background-color: #F8FAFC;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background-color: #2A6F68;
+      color: #FFFFFF;
+      border-color: #2A6F68;
+    }
+
+    .pill.active-blue {
+      background-color: #3B6E8C;
+      color: #FFFFFF;
+      border-color: #3B6E8C;
+    }
+
+    .neuro-tip {
+      background-color: #F0FDF9;
+      border-left: 4px solid #2A6F68;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #1E293B;
+    }
+
+    .btn-primary {
+      background-color: #2A6F68;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background-color: #3B6E8C;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      align-self: flex-start;
+    }
+
+    .btn-danger {
+      background-color: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .progress-container {
+      background-color: #FFFFFF;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid #E2E8F0;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #2A6F68;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: #2A6F68;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      align-self: flex-start;
+      border: none;
+    }
+
+    .tag-green { background-color: #DCFCE7; color: #166534; }
+    .tag-blue { background-color: #E0F2FE; color: #075985; }
+    .tag-terra { background-color: #FFEDD5; color: #9A3412; }
+
+    .timer-box {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-circle {
+      width: 128px;
+      height: 128px;
+      border-radius: 999px;
+      border: 8px solid #2A6F68;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #F0FDF9;
+    }
+
+    .timer-digits {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1E293B;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 10px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      gap: 8px;
+    }
+
+    .post-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .semaforo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background-color: #F8FAFC;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1E293B;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .semaforo-item.selected {
+      background-color: #ECFDF5;
+      border-color: #2A6F68;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .bottom-nav {
+      background-color: #FFFFFF;
+      border-top: 1px solid #E2E8F0;
+      padding: 9px 8px 12px 8px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #64748B;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #2A6F68;
+    }
+
+    .nav-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background-color: #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .nav-item.active .nav-dot {
+      background-color: #CCFBF1;
+      color: #2A6F68;
+    }
+
+    .toast {
+      position: absolute;
+      top: 52px;
+      left: 14px;
+      right: 14px;
+      background-color: #1E293B;
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      z-index: 30;
+      text-align: center;
+    }
+
+    .error-msg {
+      background-color: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .answer-summary {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #334155;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 0;
+        background-color: #F8FAFC;
+        align-items: stretch;
+      }
+
+      .phone-frame {
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const STORAGE_USERS = 'nr_uni_users_v2';
+    const STORAGE_SESSION = 'nr_uni_session_v2';
+    const STORAGE_POSTS = 'nr_uni_posts_v2';
+
+    const DEFAULT_TASKS = [
+      { id: 't1', tag: 'Bloque corto • 20 min', variant: 'green', minutes: 20, title: 'Leer páginas 1 a 5 de la guía Etapa 3', desc: 'Identifica solo la idea principal y conceptos clave.', status: 'todo' },
+      { id: 't2', tag: 'Bloque medio • 30 min', variant: 'blue', minutes: 30, title: 'Borrador inicial en tu bitácora', desc: 'Sin buscar perfección; prioriza estructurar ideas.', status: 'todo' },
+      { id: 't3', tag: 'Interacción • 15 min', variant: 'terra', minutes: 15, title: 'Revisar aportes del equipo en el foro', desc: 'Comenta 1 idea de un compañero de tu grupo.', status: 'todo' },
+      { id: 't4', tag: 'Enfoque • 25 min', variant: 'green', minutes: 25, title: 'Mapa conceptual de mediaciones pedagógicas', desc: 'Sintetiza los 3 nodos centrales en tu cuaderno.', status: 'focus' },
+      { id: 't5', tag: 'Logrado • 20 min', variant: 'green', minutes: 20, title: 'Diagnóstico inicial de tiempo y conectividad', desc: 'Configuración semanal ajustada a tu jornada.', status: 'done' },
+      { id: 't6', tag: 'Logrado • 15 min', variant: 'blue', minutes: 15, title: 'Descarga del paquete de lectura Semana 3', desc: 'Material disponible sin consumo de datos.', status: 'done' }
+    ];
+
+    const RESOURCES = [
+      { id: 'r1', name: 'Audio: Vencer procrastinación por cansancio', meta: '2:45 min • 1.2 MB', note: 'Inicia abriendo solo la primera página durante 20 minutos sin exigencia.' },
+      { id: 'r2', name: 'PDF: Matriz semanal de prioridades', meta: '350 KB • Lectura móvil', note: 'Distribuye tus bloques en días laborales y reserva descanso cognitivo.' },
+      { id: 'r3', name: 'Guía: Uso ético de IA para resumir textos', meta: '420 KB • Lectura móvil', note: 'Contrasta siempre los esquemas generados con IA frente a las lecturas base.' }
+    ];
+
+    const INITIAL_POSTS = [
+      { id: 'p1', initials: 'PR', bg: '#3B6E8C', name: 'Paula Rojas', time: 'Hace 1 h', text: 'Logré terminar la lectura antes de entrar a turno laboral. ¡Ánimo equipo, sí se puede!', likes: 3, replies: [] },
+      { id: 'p2', initials: 'JT', bg: '#2A6F68', name: 'Jairo Torres', time: 'Hace 3 h', text: 'Subí mi esquema de mediaciones al foro. ¿Alguien me confirma si la ruta se entiende clara?', likes: 2, replies: [] },
+      { id: 'p3', initials: 'MP', bg: '#E07A5F', name: 'Mónica Pesca', time: 'Ayer', text: 'Comparto mi horario de esta semana en PDF liviano por si les sirve de referencia.', likes: 4, replies: [] }
+    ];
+
+    function createAdminAccount() {
+      return {
+        id: 'u_admin_angelica',
+        name: 'Angélica',
+        password: '123456',
+        role: 'admin',
+        createdAt: new Date().toLocaleString('es-CO'),
+        updatedAt: new Date().toLocaleString('es-CO'),
+        hoursOption: '7–10 h',
+        connectionOption: 'Datos limitados',
+        tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+        downloadedIds: ['r1'],
+        semaforo: 'verde',
+        usedAi: true,
+        aiNote: 'Cuenta administradora activa para revisar usuarios y respuestas.'
+      };
+    }
+
+    function loadUsers() {
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
+      } catch {
+        list = [];
+      }
+      const hasAngelica = list.some(
+        (u) => (u.name || '').trim().toLowerCase() === 'angélica' || (u.name || '').trim().toLowerCase() === 'angelica'
+      );
+      if (!hasAngelica) {
+        list.unshift(createAdminAccount());
+        saveUsers(list);
+      }
+      return list;
+    }
+
+    function saveUsers(list) {
+      localStorage.setItem(STORAGE_USERS, JSON.stringify(list));
+    }
+
+    function loadPosts() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_POSTS) || 'null') || INITIAL_POSTS;
+      } catch {
+        return INITIAL_POSTS;
+      }
+    }
+
+    function savePosts(list) {
+      localStorage.setItem(STORAGE_POSTS, JSON.stringify(list));
+    }
+
+    const state = {
+      users: loadUsers(),
+      currentUserId: localStorage.getItem(STORAGE_SESSION) || null,
+      authStep: 'welcome',
+      authTab: 'register',
+      authError: null,
+      screen: 'diagnostico',
+      taskFilter: 'todo',
+      activeTaskId: 't4',
+      secondsLeft: 25 * 60,
+      isRunning: false,
+      openResourceId: null,
+      replyOpenId: null,
+      posts: loadPosts(),
+      toast: null
+    };
+
+    let timerInterval = null;
+
+    function notify(msg) {
+      state.toast = msg;
+      render();
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => {
+        state.toast = null;
+        render();
+      }, 2600);
+    }
+
+    function getCurrentUser() {
+      if (!state.currentUserId) return null;
+      return state.users.find((u) => u.id === state.currentUserId) || null;
+    }
+
+    function updateCurrentUser(mutator, msg) {
+      const user = getCurrentUser();
+      if (!user) return;
+      mutator(user);
+      user.updatedAt = new Date().toLocaleString('es-CO');
+      saveUsers(state.users);
+      pushUserToCloud(user);
+      if (msg) notify(msg);
+      render();
+    }
+
+    function calcProgress(user) {
+      const tasks = user.tasks || [];
+      if (!tasks.length) return 0;
+      return Math.round((tasks.filter((t) => t.status === 'done').length / tasks.length) * 100);
+    }
+
+    function firstName(name) {
+      return (name || 'Estudiante').trim().split(/\s+/)[0];
+    }
+
+    function initials(name) {
+      const p = (name || 'US').trim().split(/\s+/);
+      return p.length === 1 ? p[0].slice(0, 2).toUpperCase() : (p[0][0] + p[1][0]).toUpperCase();
+    }
+
+    function startTimerLoop() {
+      clearInterval(timerInterval);
+      if (!state.isRunning) return;
+      timerInterval = setInterval(() => {
+        if (state.secondsLeft <= 1) {
+          state.secondsLeft = 0;
+          state.isRunning = false;
+          clearInterval(timerInterval);
+          notify('Bloque completado');
+          render();
+          return;
+        }
+        state.secondsLeft -= 1;
+        render();
+      }, 1000);
+    }
+
+    function formatClock(secs) {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      state.authError = null;
+      const name = document.getElementById('reg-name').value.trim();
+      const password = document.getElementById('reg-pass').value;
+
+      if (name.length < 2) {
+        state.authError = 'Ingresa tu nombre.';
+        return render();
+      }
+      if (password.length < 4) {
+        state.authError = 'La contraseña debe tener al menos 4 caracteres.';
+        return render();
+      }
+      if (state.users.some((u) => u.name.trim().toLowerCase() === name.toLowerCase())) {
+        state.authError = 'Ya existe un usuario con ese nombre. Usa "Iniciar sesión".';
+        return render();
+      }
+
+      const newUser = {
+        id: 'u_' + Date.now(),
+        name,
+        password,
+        role: 'student',
+        createdAt: new Date().toLocaleString('es-CO'),
+        updatedAt: new Date().toLocaleString('es-CO'),
+        hoursOption: '7–10 h',
+        connectionOption: 'Datos limitados',
+        tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+        downloadedIds: ['r1'],
+        semaforo: 'verde',
+        usedAi: true,
+        aiNote: 'Pedí estructurar un esquema inicial y contrasté las ideas con la lectura de Cabero-Almenara (2017).'
+      };
+
+      state.users.push(newUser);
+      saveUsers(state.users);
+      pushUserToCloud(newUser);
+      state.currentUserId = newUser.id;
+      localStorage.setItem(STORAGE_SESSION, newUser.id);
+      state.screen = 'diagnostico';
+      notify(`Usuario registrado: ${newUser.name}`);
+      render();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      state.authError = null;
+      const name = document.getElementById('log-name').value.trim();
+      const password = document.getElementById('log-pass').value;
+
+      const found = state.users.find(
+        (u) => u.name.trim().toLowerCase() === name.toLowerCase() && u.password === password
+      );
+
+      if (!found) {
+        state.authError = 'Nombre o contraseña incorrectos.';
+        return render();
+      }
+
+      state.currentUserId = found.id;
+      localStorage.setItem(STORAGE_SESSION, found.id);
+      state.screen = found.role === 'admin' ? 'admin' : 'ruta';
+      notify(`Bienvenido/a: ${found.name}`);
+      render();
+    }
+
+    function handleLogout() {
+      state.isRunning = false;
+      clearInterval(timerInterval);
+      state.currentUserId = null;
+      localStorage.removeItem(STORAGE_SESSION);
+      state.authStep = 'welcome';
+      state.authError = null;
+      notify('Sesión cerrada');
+      render();
+    }
+
+    function exportMyProfile() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const payload = JSON.stringify([user]);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(
+          () => notify('Tu registro se copió. Pégalo o envíalo para unirlo.'),
+          () => prompt('Copia este código de tu registro:', payload)
+        );
+      } else {
+        prompt('Copia este código de tu registro:', payload);
+      }
+    }
+
+    const STORAGE_SYNC_URL = 'nr_uni_sync_url_v1';
+    let SYNC_ENDPOINT = window.__NEURORUTA_SYNC_URL__ || localStorage.getItem(STORAGE_SYNC_URL) || '';
+
+    async function pushUserToCloud(userObj) {
+      if (!SYNC_ENDPOINT) return;
+      try {
+        await fetch(SYNC_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'upsert_user', user: userObj })
+        });
+      } catch (_) {}
+    }
+
+    async function pullUsersFromCloud() {
+      if (!SYNC_ENDPOINT) return;
+      try {
+        const res = await fetch(SYNC_ENDPOINT, { method: 'GET' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const incoming = Array.isArray(data) ? data : (Array.isArray(data.users) ? data.users : []);
+        if (incoming.length) {
+          const map = new Map(state.users.map(u => [u.id, u]));
+          incoming.forEach(u => { if (u && u.id) map.set(u.id, u); });
+          state.users = Array.from(map.values());
+          saveUsers(state.users);
+          render();
+        }
+      } catch (_) {}
+    }
+
+    function render() {
+      const user = getCurrentUser();
+      const root = document.getElementById('app');
+
+      if (user && state.screen === 'admin' && user.role !== 'admin') {
+        state.screen = 'ruta';
+      }
+
+      const showTopBar = Boolean(user) || state.authStep === 'auth';
+
+      const topBarHtml = showTopBar
+        ? `
+        <div class="top-bar">
+          <div class="brand-mini" onclick="${
+            user
+              ? `state.screen='${user.role === 'admin' ? 'admin' : 'diagnostico'}'; render();`
+              : `state.authStep='welcome'; state.authError=null; render();`
+          }">
+            ${user ? '🧠 NeuroRuta' : '← Inicio'}
+          </div>
+          <div class="top-actions">
+            <span class="offline-badge">${user?.role === 'admin' ? '🛡️ Admin' : '📱 Demo'}</span>
+            ${user ? `<button class="mini-btn" onclick="exportMyProfile()">Compartir</button>` : ''}
+            ${user ? `<button class="mini-btn" onclick="handleLogout()">Salir</button>` : ''}
+          </div>
+        </div>
+      `
+        : '';
+
+      const toastHtml = state.toast ? `<div class="toast">${state.toast}</div>` : '';
+
+      let bodyHtml = '';
+
+      if (!user && state.authStep === 'welcome') {
+        bodyHtml = `
+          <div class="welcome-screen">
+            <div class="welcome-brand" onclick="state.authStep='auth'; state.authTab='register'; render();">
+              <div class="welcome-logo-box">N</div>
+              <span class="welcome-logo-text">NeuroRuta</span>
+            </div>
+
+            <div class="hero-art">
+              <div class="hero-ring"></div>
+
+              <div class="hero-card-left">
+                <div class="hero-eyebrow-mini">PRÓXIMO BLOQUE</div>
+                <div class="hero-card-title">Lectura enfocada</div>
+                <div class="hero-card-sub">20 min</div>
+              </div>
+
+              <div class="hero-card-right">
+                <div class="hero-check-badge">✓</div>
+                <div class="hero-card-title">Avanza a tu ritmo</div>
+                <div class="hero-card-sub">Una meta a la vez</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="welcome-kicker">APRENDER SIN SATURARTE</div>
+              <h1 class="welcome-headline">Tu ruta, clara.<br>Tu avance, posible.</h1>
+              <p class="welcome-desc">
+                Organiza tus metas en bloques cortos, incluso cuando tu conexión es limitada.
+              </p>
+
+              <button class="btn-start" onclick="state.authStep='auth'; state.authTab='register'; state.authError=null; render();">
+                Comenzar →
+              </button>
+
+              <div class="welcome-footer-link">
+                ¿Ya tienes una cuenta?
+                <button type="button" onclick="state.authStep='auth'; state.authTab='login'; state.authError=null; render();">
+                  Inicia sesión
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (!user) {
+        bodyHtml = `
+          <div class="screen-body">
+            <div>
+              <h1>${state.authTab === 'login' ? 'Iniciar sesión' : 'Registrar usuario'}</h1>
+              <p class="subtitle" style="margin-top:4px;">Ingresa con tu nombre y contraseña.</p>
+            </div>
+
+            <div class="pill-row">
+              <button class="pill ${state.authTab === 'login' ? 'active' : ''}" onclick="state.authTab='login'; state.authError=null; render();">Iniciar sesión</button>
+              <button class="pill ${state.authTab === 'register' ? 'active-blue' : ''}" onclick="state.authTab='register'; state.authError=null; render();">Registrarse</button>
+            </div>
+
+            ${
+              state.authTab === 'login'
+                ? `
+              <form class="card" onsubmit="handleLogin(event)">
+                <div>
+                  <label class="field-label">Nombre</label>
+                  <input id="log-name" type="text" class="input-box" placeholder="Escribe tu nombre" required />
+                </div>
+                <div>
+                  <label class="field-label">Contraseña</label>
+                  <input id="log-pass" type="password" class="input-box" placeholder="••••••" required />
+                </div>
+                ${state.authError ? `<div class="error-msg">${state.authError}</div>` : ''}
+                <button type="submit" class="btn-primary">Entrar →</button>
+              </form>
+            `
+                : `
+              <form class="card" onsubmit="handleRegister(event)">
+                <div>
+                  <label class="field-label">Nombre</label>
+                  <input id="reg-name" type="text" class="input-box" placeholder="Escribe tu nombre" required />
+                </div>
+                <div>
+                  <label class="field-label">Contraseña (mín. 4 caracteres)</label>
+                  <input id="reg-pass" type="password" class="input-box" placeholder="••••" required />
+                </div>
+                ${state.authError ? `<div class="error-msg">${state.authError}</div>` : ''}
+                <button type="submit" class="btn-primary">Registrar y continuar →</button>
+              </form>
+            `
+            }
+          </div>
+        `;
+      } else if (state.screen === 'admin' && user.role === 'admin') {
+        state.users = loadUsers();
+        const userCards = state.users
+          .map((u) => {
+            const pct = calcProgress(u);
+            const doneCount = (u.tasks || []).filter((t) => t.status === 'done').length;
+
+            return `
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <div>
+                    <div class="card-title">${u.name}</div>
+                    <div class="subtitle" style="font-size:11px;">${u.role === 'admin' ? 'Administrador' : 'Registrado'}</div>
+                  </div>
+                  <span class="tag ${u.semaforo === 'rojo' ? 'tag-terra' : u.semaforo === 'amarillo' ? 'tag-blue' : 'tag-green'}">
+                    ${pct}% • ${u.semaforo}
+                  </span>
+                </div>
+
+                <div class="answer-summary">
+                  <div><strong>Tiempo:</strong> ${u.hoursOption} • <strong>Conexión:</strong> ${u.connectionOption}</div>
+                  <div><strong>Logrados:</strong> ${doneCount}/${(u.tasks || []).length} • <strong>Offline:</strong> ${(u.downloadedIds || []).length}/${RESOURCES.length}</div>
+                  <div><strong>IA:</strong> ${u.usedAi ? u.aiNote || 'Sí' : 'No'}</div>
+                </div>
+
+                ${
+                  u.id !== user.id
+                    ? `<button class="btn-danger" style="align-self:flex-start;" onclick="state.users = state.users.filter(x=>x.id!=='${u.id}'); saveUsers(state.users); notify('Usuario eliminado'); render();">Eliminar usuario</button>`
+                    : ''
+                }
+              </div>
+            `;
+          })
+          .join('');
+
+        bodyHtml = `
+          <div class="screen-body">
+            <div>
+              <h1>Usuarios y Respuestas</h1>
+              <p class="subtitle">Total registrados: ${state.users.length}</p>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Estado de registro en Admin</div>
+              <p class="subtitle" style="font-size:11px;">
+                Los registros y respuestas realizados en este navegador se guardan automáticamente y aparecen aquí al instante.
+              </p>
+              <div class="pill-row">
+                <button class="pill" onclick="state.users = loadUsers(); notify('Lista actualizada'); render();">Actualizar lista</button>
+                <button class="pill active-blue" onclick="const url = prompt('URL de sincronización automática entre dispositivos (opcional):', SYNC_ENDPOINT || ''); if(url !== null){ SYNC_ENDPOINT = url.trim(); localStorage.setItem(STORAGE_SYNC_URL, SYNC_ENDPOINT); if(SYNC_ENDPOINT){ pullUsersFromCloud(); notify('Sincronización activa'); } else { notify('Modo local activo'); } render(); }">${SYNC_ENDPOINT ? 'Configurar nube ✓' : 'Conectar nube'}</button>
+              </div>
+            </div>
+
+            ${userCards}
+          </div>
+        `;
+      } else if (state.screen === 'diagnostico') {
+        bodyHtml = `
+          <div class="screen-body">
+            <div>
+              <h1>Hola, ${firstName(user.name)}.<br>Organicemos tu semana sin saturarte.</h1>
+              <p class="subtitle" style="margin-top:4px;">Tus respuestas quedan guardadas en tu perfil.</p>
+            </div>
+            <div class="card">
+              <div class="card-title">1. Horas reales disponibles esta semana</div>
+              <div class="pill-row">
+                ${['4–6 h', '7–10 h', '+10 h']
+                  .map(
+                    (h) =>
+                      `<button class="pill ${user.hoursOption === h ? 'active' : ''}" onclick="updateCurrentUser(u => u.hoursOption='${h}', 'Guardado: ${h}')">${h}</button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">2. ¿Cómo te conectas a internet hoy?</div>
+              <div class="pill-row">
+                ${['Datos limitados', 'Wi-Fi intermitente', 'Estable']
+                  .map(
+                    (c) =>
+                      `<button class="pill ${user.connectionOption === c ? 'active-blue' : ''}" onclick="updateCurrentUser(u => u.connectionOption='${c}', 'Guardado: ${c}')">${c}</button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+            <div class="neuro-tip">
+              <strong>Tip neuropedagógico:</strong> Avanzar 25 minutos diarios protege tu memoria de trabajo y reduce la saturación.
+            </div>
+            <button class="btn-primary" style="margin-top:auto;" onclick="state.screen='ruta'; notify('NeuroRuta semanal lista'); render();">
+              Generar mi NeuroRuta Semanal →
+            </button>
+          </div>
+        `;
+      } else if (state.screen === 'ruta') {
+        const pct = calcProgress(user);
+        const todo = user.tasks.filter((t) => t.status === 'todo');
+        const focus = user.tasks.filter((t) => t.status === 'focus');
+        const done = user.tasks.filter((t) => t.status === 'done');
+        const list = user.tasks.filter((t) => t.status === state.taskFilter);
+
+        bodyHtml = `
+          <div class="screen-body">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h1>Mi Ruta Semanal</h1>
+              <button class="mini-btn" onclick="state.screen='diagnostico'; render();">⚙ ${user.hoursOption}</button>
+            </div>
+            <div class="progress-container">
+              <div class="progress-header">
+                <span>Semana 3 de 8 • ${firstName(user.name)}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%;"></div>
+              </div>
+            </div>
+            <div class="pill-row">
+              <button class="pill ${state.taskFilter === 'todo' ? 'active' : ''}" onclick="state.taskFilter='todo'; render();">Por hacer (${todo.length})</button>
+              <button class="pill ${state.taskFilter === 'focus' ? 'active' : ''}" onclick="state.taskFilter='focus'; render();">Enfoque (${focus.length})</button>
+              <button class="pill ${state.taskFilter === 'done' ? 'active' : ''}" onclick="state.taskFilter='done'; render();">Logrado (${done.length})</button>
+            </div>
+            ${list
+              .map(
+                (t) => `
+              <div class="card">
+                <span class="tag tag-${t.variant}">${t.tag}</span>
+                <div class="card-title">${t.title}</div>
+                <p class="subtitle">${t.desc}</p>
+                ${
+                  t.status !== 'done'
+                    ? `<button class="btn-secondary" onclick="state.activeTaskId='${t.id}'; state.secondsLeft=${t.minutes}*60; state.isRunning=true; state.screen='offline'; startTimerLoop(); updateCurrentUser(u => { const item = u.tasks.find(x => x.id==='${t.id}'); if(item) item.status='focus'; }, 'Bloque iniciado');">▶ Iniciar bloque</button>`
+                    : `<span class="tag tag-green">✓ Guardado como logrado</span>`
+                }
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+      } else if (state.screen === 'offline') {
+        const activeTask = user.tasks.find((t) => t.id === state.activeTaskId) || user.tasks[0];
+        const openRes = RESOURCES.find((r) => r.id === state.openResourceId);
+
+        bodyHtml = `
+          <div class="screen-body">
+            <h1>Espacio de Enfoque Profundo</h1>
+            <div class="timer-box">
+              <div class="timer-circle">
+                <div class="timer-digits">${formatClock(state.secondsLeft)}</div>
+                <div class="subtitle" style="font-size:11px;">${state.isRunning ? 'En curso' : 'Pausado'}</div>
+              </div>
+              <div class="card-title" style="text-align:center;">${activeTask.title}</div>
+              <div class="pill-row" style="width:100%;">
+                <button class="pill" onclick="state.isRunning=!state.isRunning; startTimerLoop(); render();">${state.isRunning ? '⏸ Pausar' : '▶ Reanudar'}</button>
+                <button class="pill active" onclick="state.isRunning=false; clearInterval(timerInterval); state.taskFilter='done'; state.screen='ruta'; updateCurrentUser(u => { const item = u.tasks.find(x => x.id===state.activeTaskId); if(item) item.status='done'; }, 'Bloque guardado como logrado');">✓ Terminar bloque</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Kit de bolsillo (Offline)</div>
+              ${RESOURCES.map((r) => {
+                const ready = user.downloadedIds.includes(r.id);
+                return `
+                  <div class="file-item">
+                    <div>
+                      <div class="card-title" style="font-size:12px;">${r.name}</div>
+                      <div class="subtitle" style="font-size:10.5px;">${r.meta}</div>
+                    </div>
+                    <button class="tag ${ready ? 'tag-green' : 'tag-blue'}" style="cursor:pointer;" onclick="${
+                  ready
+                    ? `state.openResourceId = state.openResourceId==='${r.id}' ? null : '${r.id}'; render();`
+                    : `updateCurrentUser(u => { if(!u.downloadedIds.includes('${r.id}')) u.downloadedIds.push('${r.id}'); }, 'Recurso guardado offline');`
+                }">${ready ? 'Listo ✓' : 'Descargar'}</button>
+                  </div>
+                `;
+              }).join('')}
+              ${openRes ? `<div class="neuro-tip"><strong>${openRes.name}:</strong> ${openRes.note}</div>` : ''}
+            </div>
+          </div>
+        `;
+      } else if (state.screen === 'circulo') {
+        bodyHtml = `
+          <div class="screen-body">
+            <div>
+              <h1>Tu Círculo de Enfoque</h1>
+              <p class="subtitle">Co-regulación entre pares (CIPAS)</p>
+            </div>
+            ${state.posts
+              .map(
+                (p) => `
+              <div class="post-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <div class="avatar" style="background:${p.bg};">${p.initials}</div>
+                    <strong style="font-size:12.5px;">${p.name}</strong>
+                  </div>
+                  <span class="subtitle" style="font-size:11px;">${p.time}</span>
+                </div>
+                <p class="subtitle" style="color:#334155;">${p.text}</p>
+                <div style="display:flex; gap:8;">
+                  <button class="tag tag-green" style="cursor:pointer;" onclick="const item = state.posts.find(x=>x.id==='${p.id}'); item.likes += 1; savePosts(state.posts); render();">👏 ${p.likes} apoyos</button>
+                  <button class="btn-secondary" style="padding:4px 9px; font-size:11px;" onclick="state.replyOpenId = state.replyOpenId==='${p.id}' ? null : '${p.id}'; render();">💬 Responder</button>
+                </div>
+                ${p.replies.map((rp) => `<div style="font-size:11.5px; background:#F8FAFC; padding:5px 8px; border-radius:7px; border-left:3px solid #3B6E8C;"><strong>${rp.author}:</strong> ${rp.text}</div>`).join('')}
+                ${
+                  state.replyOpenId === p.id
+                    ? `
+                  <div style="display:flex; gap:6;">
+                    <input id="reply-input-${p.id}" type="text" class="input-box" placeholder="Escribe tu apoyo..." />
+                    <button class="btn-secondary" onclick="const val = document.getElementById('reply-input-${p.id}').value.trim(); if(val){ const item = state.posts.find(x=>x.id==='${p.id}'); item.replies.push({author:'${firstName(user.name)}', text:val}); savePosts(state.posts); state.replyOpenId=null; notify('Respuesta guardada'); render(); }">Enviar</button>
+                  </div>
+                `
+                    : ''
+                }
+              </div>
+            `
+              )
+              .join('')}
+            <div class="card" style="margin-top:auto;">
+              <input id="new-post-input" type="text" class="input-box" placeholder="Comparte tu micro-logro de hoy..." />
+              <button class="btn-primary" onclick="const val = document.getElementById('new-post-input').value.trim(); if(val){ state.posts.unshift({id:'p_'+Date.now(), initials:'${initials(user.name)}', bg:'#2A6F68', name:'${user.name}', time:'Ahora', text:val, likes:1, replies:[]}); savePosts(state.posts); notify('Avance guardado en el círculo'); render(); }">Publicar avance</button>
+            </div>
+          </div>
+        `;
+      } else if (state.screen === 'semaforo') {
+        bodyHtml = `
+          <div class="screen-body">
+            <h1>Check-in Metacognitivo</h1>
+            <div class="card">
+              <div class="card-title">1. Semáforo de Autonomía</div>
+              ${[
+                { id: 'verde', color: '#16A34A', label: 'Cumplí mis bloques con calma' },
+                { id: 'amarillo', color: '#EAB308', label: 'Me atrasé un poco, debo reajustar' },
+                { id: 'rojo', color: '#E07A5F', label: 'Me sentí saturado/a (pedir apoyo)' }
+              ]
+                .map(
+                  (o) => `
+                <button class="semaforo-item ${user.semaforo === o.id ? 'selected' : ''}" onclick="updateCurrentUser(u => u.semaforo='${o.id}', 'Semáforo guardado: ${o.id}')">
+                  <span class="dot" style="background:${o.color};"></span>
+                  <span>${o.label}</span>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+            <div class="card">
+              <div class="card-title">2. Bitácora de uso consciente de IA</div>
+              <label style="display:flex; gap:6px; align-items:center; font-size:12px;">
+                <input type="checkbox" ${user.usedAi ? 'checked' : ''} onchange="updateCurrentUser(u => u.usedAi = this.checked, 'Preferencia IA guardada')" />
+                Usé IA como apoyo esta semana
+              </label>
+              <textarea id="ai-note-box" rows="3" class="input-box">${user.aiNote || ''}</textarea>
+            </div>
+            <div class="neuro-tip">
+              <strong>Nota de tu tutora María C. Olarte:</strong> Excelente fragmentación de tus entregas esta semana, ${firstName(user.name)}.
+            </div>
+            <button class="btn-primary" onclick="const note = document.getElementById('ai-note-box').value; state.screen='ruta'; updateCurrentUser(u => u.aiNote = note, 'Bitácora y semana guardadas');">
+              Guardar semana y actualizar ruta
+            </button>
+          </div>
+        `;
+      }
+
+      const tabs = [
+        { id: 'ruta', icon: '📋', label: 'Ruta' },
+        { id: 'offline', icon: '📥', label: 'Offline' },
+        { id: 'circulo', icon: '🤝', label: 'Círculo' },
+        { id: 'semaforo', icon: '🚦', label: 'Semáforo' }
+      ];
+      if (user?.role === 'admin') {
+        tabs.push({ id: 'admin', icon: '🛡️', label: 'Admin' });
+      }
+
+      const navHtml =
+        user && state.screen !== 'diagnostico'
+          ? `
+        <div class="bottom-nav">
+          ${tabs
+            .map(
+              (n) => `
+            <button class="nav-item ${state.screen === n.id ? 'active' : ''}" onclick="state.screen='${n.id}'; render();">
+              <div class="nav-dot">${n.icon}</div>
+              <span>${n.label}</span>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      `
+          : '';
+
+      root.innerHTML = `<div class="phone-frame">${topBarHtml}${toastHtml}${bodyHtml}${navHtml}</div>`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
